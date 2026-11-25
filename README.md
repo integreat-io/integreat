@@ -1127,6 +1127,8 @@ To retrieve only new items, change the `retrieve` property to `updated`. In
 this case, the action will get the `lastSyncedAt` from the `from` service, and
 get only newer items, by passing it the `updatedAfter` param. The action will
 also filter out older items, in case the service does not support `updatedAfter`.
+Set `retrieve` to `created` to do the same for new items, with the
+`createdAfter` param and the `createdAt` attribute.
 
 The meta data is set for the service, but if you have different sets of metadata
 for a service, you may provide the `metaKey` property to store metadata in
