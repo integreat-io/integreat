@@ -104,6 +104,13 @@ const adjustActionAfterIncomingMutation = (
   },
 })
 
+// The endpoint id is used to match the incoming endpoint, and should not be
+// matched against the endpoints of the target service.
+const removeEndpointId = ({
+  payload: { endpoint, ...payload },
+  ...action
+}: Action): Action => ({ ...action, payload })
+
 async function mutateIncomingAction(action: Action, getService: GetService) {
   const { sourceService } = action.payload
   if (typeof sourceService !== 'string') {
@@ -133,17 +140,18 @@ async function mutateIncomingAction(action: Action, getService: GetService) {
     }
   }
 
+  const incomingAction = removeEndpointId(action)
   let mutatedAction
-  const validateResponse = await endpoint.validateAction(action)
+  const validateResponse = await endpoint.validateAction(incomingAction)
   if (validateResponse) {
-    mutatedAction = setResponseOnAction(action, validateResponse)
+    mutatedAction = setResponseOnAction(incomingAction, validateResponse)
   } else {
     mutatedAction = adjustActionAfterIncomingMutation(
       await service.mutateIncomingRequest(
-        setOptionsOnAction(action, endpoint),
+        setOptionsOnAction(incomingAction, endpoint),
         endpoint,
       ),
-      action,
+      incomingAction,
     )
   }
   return { action: mutatedAction, service, endpoint }

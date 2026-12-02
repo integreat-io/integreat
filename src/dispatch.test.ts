@@ -891,6 +891,40 @@ test('should mutate incoming from source service', async () => {
   assert.deepEqual(ret, expectedResponse)
 })
 
+test('should remove endpoint id from payload after matching incoming endpoint', async () => {
+  const getHandler = sinon.stub().resolves({
+    status: 'ok',
+    data: [{ id: 'ent1', $type: 'entry', title: 'Entry 1' }],
+  })
+  const handlers = { GET: getHandler }
+  const action = {
+    type: 'GET',
+    payload: {
+      id: 'ent1',
+      type: 'entry',
+      endpoint: 'incomingEntry',
+      sourceService: 'api',
+      targetService: 'entries',
+    },
+    meta: { ident: { id: 'johnf' } },
+  }
+  const expectedActionPayload = {
+    id: 'ent1',
+    type: 'entry',
+    data: undefined,
+    targetService: 'entries',
+    flag: true,
+    uri: 'http://some.api/1.0',
+  }
+
+  const ret = await dispatch({ ...resources, handlers })(action)
+
+  assert.equal(ret.status, 'ok', ret.error)
+  assert.equal(getHandler.callCount, 1)
+  const calledAction = getHandler.args[0][0] as Action
+  assert.deepEqual(calledAction.payload, expectedActionPayload)
+})
+
 test('should use queue timestamp from mutate incoming action', async () => {
   const options = { queueService: 'queue' }
   const queueHandler = sinon.stub().resolves({ status: 'queued' })
