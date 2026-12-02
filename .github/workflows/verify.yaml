@@ -2,9 +2,7 @@ name: Verify
 
 on:
   push:
-    branches:
-      - main
-      - next
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -18,7 +16,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [22.x, 24.x]
+        node-version: [22, 24, 26]
 
     steps:
       - uses: actions/checkout@v7
@@ -28,6 +26,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
       - run: npm ci
+      - run: npm run check-types
       - run: npm run lint
       - run: npm test
 
@@ -37,7 +36,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18.19, 20.x]
+        node-version: [18.19, 20]
 
     steps:
       - uses: actions/checkout@v7
