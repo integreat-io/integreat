@@ -6,6 +6,7 @@ import type { Definitions, Resources, Middleware } from './types.js'
 export * as authenticators from './authenticators/index.js'
 export * as middleware from './middleware/index.js'
 export { createAction } from './utils/action.js'
+export { default as createEndpointMatcher } from './createEndpointMatcher.js'
 export const transformers = {} // We don't have any built-in transformers right now, but we might in the future
 
 export type { Transformer, AsyncTransformer } from 'map-transform/types.js'
@@ -39,6 +40,8 @@ export type {
   AuthDef,
   ServiceDef,
   ServiceOptions,
+  EndpointDef,
+  MatchObject,
 } from './service/types.js'
 export type { JobDef, JobStepDef } from './jobs/types.js'
 export type { Instance, Definitions, Resources, Middleware }

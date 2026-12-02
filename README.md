@@ -61,6 +61,7 @@ though, depends on how you define your services.
    1. [Install](#install)
    2. [Basic example](#basic-example)
    3. [Generating unique ids](#generating-unique-ids)
+   4. [Matching endpoints without an instance](#matching-endpoints-without-an-instance)
 2. [Integreat concepts](#integreat-concepts)
    1. [Services](#services)
    2. [Transporters](#transporters)
@@ -209,6 +210,32 @@ without them, and for the id of a job that is defined without an `id`. Note that
 it is _not_ used for the ids generated for data items by a schema with
 `generateId: true` – those are ids sent to a service, not internal ids, and will
 always be generated with `nanoid`.
+
+## Matching endpoints without an instance
+
+`createEndpointMatcher()` finds the endpoint matching an action, the same way a
+service does, without setting up a service or an Integreat instance. Only the
+`match` object of each endpoint is used, so no transporters, auths, or adapters
+are needed.
+
+```javascript
+import { createEndpointMatcher } from 'integreat'
+
+const match = createEndpointMatcher(
+  endpoints, // The `endpoints` array of a service definition
+  { mutations, dictionaries }, // Needed only when `conditions` refer to them
+  { transformers }, // Needed only when `conditions` refer to them
+)
+
+const endpoint = await match(action, true /* isIncoming */)
+```
+
+The second and third arguments take the same shape as the definitions and
+resources given to `Integreat.create()`, so you may pass those as they are. The
+returned function resolves to the matching endpoint definition, or `undefined`
+when no endpoint matches. Endpoints are picked by
+[the same rules as in a service](#match-properties), and the action is matched
+as given, before any mutation.
 
 # Integreat concepts
 

@@ -31,7 +31,7 @@ export type PrepareOptions = (
 const prepareMatch = ({ scope, ...match }: MatchObject) =>
   scope === 'all' || !scope ? match : { scope, ...match }
 
-const prepareEndpoint = ({ match, ...endpoint }: EndpointDef) => ({
+export const prepareEndpoint = ({ match, ...endpoint }: EndpointDef) => ({
   match: prepareMatch(match || {}),
   ...endpoint,
 })
