@@ -62,6 +62,7 @@ though, depends on how you define your services.
    2. [Basic example](#basic-example)
    3. [Generating unique ids](#generating-unique-ids)
    4. [Matching endpoints without an instance](#matching-endpoints-without-an-instance)
+   5. [Merging definitions and resources](#merging-definitions-and-resources)
 2. [Integreat concepts](#integreat-concepts)
    1. [Services](#services)
    2. [Transporters](#transporters)
@@ -80,7 +81,7 @@ though, depends on how you define your services.
 
 ## Install
 
-Requires node v18.
+Requires node v18.19 or later.
 
 Note: This package is native [ESM](https://nodejs.org/api/esm.html). See this
 guide on how to
@@ -236,6 +237,31 @@ returned function resolves to the matching endpoint definition, or `undefined`
 when no endpoint matches. Endpoints are picked by
 [the same rules as in a service](#match-properties), and the action is matched
 as given, before any mutation.
+
+## Merging definitions and resources
+
+When your definitions or resources are split in several parts, e.g. with one set
+per integration, `Integreat.mergeDefinitions()` and `Integreat.mergeResources()`
+will combine them into the objects `Integreat.create()` expects:
+
+```javascript
+const great = Integreat.create(
+  Integreat.mergeDefinitions(commonDefs, entryDefs, userDefs),
+  Integreat.mergeResources(commonResources, entryResources),
+)
+```
+
+For definitions, the `auths`, `schemas`, `services`, and `jobs` arrays are
+concatenated, and the `mutations` and `dictionaries` objects are merged. For
+`id`, `identConfig`, `nonvalues`, `queueService`, and `disableQueuing`, the last
+one given is used. A flag in `flags` is on when at least one of the definitions
+has set it to `true`.
+
+For resources, the `transporters`, `adapters`, `handlers`, `authenticators`, and
+`transformers` objects are merged, and for `generateUnique` the last one given
+is used.
+
+When two merged objects have the same key, the last one wins.
 
 # Integreat concepts
 
@@ -467,12 +493,22 @@ An endpoint may specify none or more of the following match properties:
   rely on JavaScript definition of 'truthy' here, so any value that is not
   `false`, `null`, `undefined`, `0`, `NaN`, or `''` will be considered truthy.
 
-> [!NOTE] There used to be a `filters` property on the endpoint match object. It
-> is still supported, but it's deprecated and will be removed in v1.1. Please
-> use `conditions` instead.
+- `filters`: An object with [dot notation paths](#dot-notation-paths) into the
+  action as keys, and [JSON Schema](https://json-schema.org) definitions as
+  values. The endpoint will match when the value at every path is valid
+  according to its schema, e.g. `{ 'payload.data.draft': { const: false } }`.
+  Set `$or: true` on the object to have it match when at least one of the values
+  is valid. `filters` is deprecated, so use `conditions` in new endpoints.
 
-> [!NOTE] Editor's note: Describe what incoming actions are, and give more
-> details on filters.
+An incoming action is an action that Integreat receives from a service, rather
+than one it sends to a service. It typically comes from a transporter that
+listens to the service through its `listen()` method, like an incoming HTTP
+request or a message on a queue, and it will have the id of the service it came
+from as `sourceService` on its payload. Before the action is passed on to an
+action handler, it is matched against the endpoints of the source service, as an
+incoming action, and the matching endpoint is used to validate and mutate it
+into the action Integreat should run. The response is then mutated by the same
+endpoint on its way back to the service. All other actions are outgoing.
 
 There might be cases where several endpoints match an action, and in these cases
 the endpoint with the highest level of specificity will be used. E.g., for a
@@ -490,9 +526,10 @@ as no other endpoints match.
 
 Finally, if an action specifies the endpoint id with the `endpointId`
 [payload property](#payload-properties), the endpoint with that id is used
-regardless of its `conditions` and of other endpoints being more specific. The
-endpoint must still match the action's `type`, `scope`, `action`, required
-`params`, and `incoming`, as these tell what the endpoint is able to handle.
+regardless of its `conditions` and `filters`, and of other endpoints being more
+specific. The endpoint must still match the action's `type`, `scope`, `action`,
+required `params`, and `incoming`, as these tell what the endpoint is able to
+handle.
 
 Example service definition with endpoint match object:
 
@@ -1272,9 +1309,15 @@ special meanings, though, and you should avoid using them for anything else:
 - `endpointId`: Set this to the `id` of a service endpoint when you want to
   override the endpoint match rules of Integreat. This should only be used when
   it is really necessary. Normally, you should instead design the match
-  properties to match the correct actions.
+  properties to match the correct actions. For an incoming action, i.e. an
+  action with a `sourceService`, the id picks the endpoint of the source
+  service. It is then removed from the action, so that it's not used for the
+  service the action is sent on to, unless the incoming mutation sets a new
+  `endpointId`.
 - `endpoint`: An alias of `endpointId`. It is renamed to `endpointId` when the
   action is dispatched.
+
+#### Pagination properties
 
 For services that support pagination, i.e. fetching data in several rounds, one
 page at a time, the following properties may be supported:
@@ -1283,8 +1326,8 @@ page at a time, the following properties may be supported:
   By specifying a page size, you signal that you would like to use pagination,
   and without it all other pagination properties will be disregarded. You will
   get the number of data items you specify (or less, if there are not that many
-  items), and may then go on to dispatch an action for the next page. See
-  [pagination](#pagination) for more
+  items), and may then go on to dispatch an action for the next page. See the
+  `paging` object on the [action response](#action-response) for more.
 - `pageOffset`: The number of data items to "skip" before returning the number
   of items specified in `pageSize`. If you ask for 500 items, the first action
   should have `pageOffset: 0` (or not specified), the next action
@@ -1317,6 +1360,8 @@ page at a time, the following properties may be supported:
 > service, but youshould use these pagination properties to support it, to make
 > this predictable. It also lets you use actions such as `GET_ALL`, that support
 > pagination.
+
+#### Properties to avoid
 
 Finally, there are some properties that has no special meaning to Integreat
 itself, but that may be set on incoming actions from transporters. These should
@@ -1430,12 +1475,13 @@ When you dispatch an action, you will get a response object back in this format:
   be different than the `meta.ident` on the action, as the ident may also be
   mutated or completed with roles etc. along the way.
 - `paging`: For services and transporters that support
-  [pagination](#pagination), this object will hold information about how to get
-  the next or previous page, in a `next` or `prev` object. These objects are
-  essentially the payloads you need to dispatch (with the same action `type` and
-  meta), to get the next or previous page. If there is no next or previous page,
-  the corresponding prop will not be set on the `paging` object. When pagination
-  is not relevant or used, the `paging` object may be missing completely.
+  [pagination](#pagination-properties), this object will hold information about
+  how to get the next or previous page, in a `next` or `prev` object. These
+  objects are essentially the payloads you need to dispatch (with the same
+  action `type` and meta), to get the next or previous page. If there is no next
+  or previous page, the corresponding prop will not be set on the `paging`
+  object. When pagination is not relevant or used, the `paging` object may be
+  missing completely.
 - `params`: Integreat never sets this, but you may set it in your mutations to
   provide parameters from a service that does not belong in the `data`.
 - `headers`: Integreat never sets this, but you may set it in your mutations to
@@ -1560,7 +1606,7 @@ agreement and only return data and execute actions that the ident have
 permissions for.
 
 Note that it's possible to set up
-[the `completeIdent` middleware](#completeIdent-middleware) for combining
+[the `completeIdent` middleware](#completeident-middleware) for combining
 information from the authenticator with user information held e.g. in a
 database.
 
@@ -1624,7 +1670,8 @@ The action ...
 
 ... and so on, until we get no more data.
 
-See [the section on pagination](#pagination) for more on the paging properties.
+See [the section on pagination](#pagination-properties) for more on the paging
+properties.
 
 Note that `GET_ALL` requires a `pageSize` param, and will return a `badrequest`
 response if one is not set.
@@ -1991,7 +2038,7 @@ async function (action, { dispatch, getService, setProgress, options }) { ... }
 - `options`: This is an object with a few settings: `queueService` is the id of
   the service set up as the default queue, and `identConfig` is the config
   object used for mapping ident schemas to ids, roles, and tokens (see
-  [the `completeIdent` middleware](#completeIdent-middleware)). In addition to
+  [the `completeIdent` middleware](#completeident-middleware)). In addition to
   the middleware, you may now set `identConfig.completeIdent` to `true` to have
   Integreat complete idents on dispatch and from the authentication callback
   used for incoming actions.
@@ -2177,7 +2224,7 @@ set, the step will just be skipped and the job flow continues.
 > This is not very intuitive, so we have introduced a
 > `failOnErrorInPostconditions` flag that will change this to what will be the
 > default in the next major version.
-> [See more below.](#conditions-and-the-failOnErrorInPostconditions-flag)
+> [See more below.](#conditions-and-the-failonerrorinpostconditions-flag)
 
 `postconditions` is also an array of condition objects, but this is used to
 decide if the step should be regarded as having failed after its action or flow
