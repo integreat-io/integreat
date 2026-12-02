@@ -39,7 +39,7 @@
   },
   "homepage": "https://github.com/integreat-io/integreat#readme",
   "engines": {
-    "node": ">= 18"
+    "node": ">= 18.19"
   },
   "dependencies": {
     "ajv": "^8.20.0",
@@ -50,7 +50,7 @@
     "map-transform": "1.6.0-rc.10",
     "ms": "^2.1.3",
     "nanoid": "^5.1.16",
-    "p-limit": "^7.3.3",
+    "p-limit": "^6.2.0",
     "p-progress": "^1.0.0",
     "rfdc": "^1.4.1"
   },
