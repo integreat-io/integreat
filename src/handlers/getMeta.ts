@@ -49,7 +49,7 @@ export default async function getMeta(
       keys = undefined,
       metaKey,
       targetService: serviceId,
-      endpoint: endpointId,
+      endpointId,
     },
   } = action
   const metaId = generateMetaId(serviceId, type, metaKey as string | undefined)
@@ -90,7 +90,7 @@ export default async function getMeta(
   const nextAction = {
     ...action,
     type: 'GET',
-    payload: { keys, type: metaType, id: metaId, endpoint: endpointId },
+    payload: { keys, type: metaType, id: metaId, endpointId },
   }
   const response = await getHandler(nextAction, resources)
 

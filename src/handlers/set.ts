@@ -37,11 +37,7 @@ export default async function set(
   action: Action,
   { getService, dispatch }: ActionHandlerResources,
 ): Promise<Response> {
-  const {
-    data,
-    targetService: serviceId,
-    endpoint: endpointId,
-  } = action.payload
+  const { data, targetService: serviceId, endpointId } = action.payload
 
   const { type, id } = getTypeAndId(action, data)
   const service = getService(type, serviceId)

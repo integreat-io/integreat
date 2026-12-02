@@ -292,7 +292,7 @@ test('set handler', async (t) => {
       payload: {
         data: [{ id: 'ent1', $type: 'entry' }],
         targetService: 'entries',
-        endpoint: 'other',
+        endpointId: 'other',
       },
       meta: { ident: { id: 'johnf' } },
     }
@@ -637,7 +637,7 @@ test('set handler', async (t) => {
             { $type: 'entry', id: 'ent1', title: 'Entry 1' },
             { $type: 'entry', id: 'ent2', title: 'Entry 2' },
           ],
-          endpoint: 'unknown',
+          endpointId: 'unknown',
           targetService: 'entries',
         },
         meta: { ident: { id: 'johnf' } },

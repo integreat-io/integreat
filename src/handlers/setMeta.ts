@@ -14,13 +14,7 @@ export default async function setMeta(
   resources: ActionHandlerResources,
 ): Promise<Response> {
   const {
-    payload: {
-      type,
-      meta = {},
-      metaKey,
-      targetService: serviceId,
-      endpoint: endpointId,
-    },
+    payload: { type, meta = {}, metaKey, targetService: serviceId, endpointId },
   } = action
   const metaId = generateMetaId(serviceId, type, metaKey as string | undefined)
   const { getService } = resources
@@ -72,7 +66,7 @@ export default async function setMeta(
         ...(meta as Record<string, unknown>),
       },
       keys: Object.keys(meta as Record<string, unknown>),
-      endpoint: endpointId,
+      endpointId,
     },
   }
   return await setHandler(setAction, resources)

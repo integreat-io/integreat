@@ -49,7 +49,7 @@ const getOrDeleteExpired = async (
       timestamp,
       isodate,
       ...(targetService && { targetService }),
-      ...(endpointId && { endpoint: endpointId }),
+      ...(endpointId && { endpointId }),
     },
     meta: {
       ident,
@@ -98,10 +98,10 @@ async function deleteItems(
  * is sent with the paramters `timestamp` and `isodate`, which represents the
  * current time plus the microseconds in `msFromNow`, the former as microseconds
  * since January 1, 1970, the latter as an ISO formatted date and time string.
- * If an `endpoint` is specified, it will be passed with the `GET` action.
+ * If an `endpointId` is specified, it will be passed with the `GET` action.
  *
  * When `deleteWithParams` is `true`, we'll just send a `DELETE` action, but
- * with the `timestamp` and `isodate` params and no data. If an `endpoint` is
+ * with the `timestamp` and `isodate` params and no data. If an `endpointId` is
  * specified, it will be passed with the `DELETE` action.
  */
 export default async function expire(
@@ -111,7 +111,7 @@ export default async function expire(
   const {
     payload: {
       type,
-      endpoint: endpointId,
+      endpointId,
       targetService: serviceId,
       deleteWithParams = false,
       msFromNow,

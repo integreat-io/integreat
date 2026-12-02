@@ -31,12 +31,7 @@ export default async function deleteFn(
   action: Action,
   { getService, dispatch }: ActionHandlerResources,
 ): Promise<Response> {
-  const {
-    type,
-    id,
-    targetService: serviceId,
-    endpoint: endpointId,
-  } = action.payload
+  const { type, id, targetService: serviceId, endpointId } = action.payload
 
   const service = getService(type, serviceId)
   if (!service) {

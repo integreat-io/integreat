@@ -579,7 +579,7 @@ test('get handler', async (t) => {
       type: 'GET',
       payload: {
         type: 'entry',
-        endpoint: 'other',
+        endpointId: 'other',
       },
       meta: { ident: { id: 'johnf' } },
     }
@@ -874,7 +874,7 @@ test('get handler', async (t) => {
         payload: {
           type: 'entry',
           source: 'thenews',
-          endpoint: 'unknown',
+          endpointId: 'unknown',
           targetService: 'entries',
         },
         meta: { ident: { id: 'johnf' } },

@@ -139,11 +139,7 @@ export default async function get(
   action: Action,
   { getService, dispatch }: ActionHandlerResources,
 ): Promise<Response> {
-  const {
-    type,
-    targetService: serviceId,
-    endpoint: endpointId,
-  } = action.payload
+  const { type, targetService: serviceId, endpointId } = action.payload
 
   const id = getIdFromAction(action)
   if (Array.isArray(id) && id.length === 0) {

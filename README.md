@@ -461,7 +461,7 @@ the first one is used.
 When no match properties are set, the endpoint will match any actions, as long
 as no other endpoints match.
 
-Finally, if an action specifies the endpoint id with the `endpoint`
+Finally, if an action specifies the endpoint id with the `endpointId`
 [payload property](#payload-properties), this overrides all else, and the
 endpoint with the id is used regardless of how the match object would apply.
 
@@ -1240,10 +1240,12 @@ special meanings, though, and you should avoid using them for anything else:
   the API is configured as a service in Integreat. Note that this property is
   usually set by transporters in their `listen()` methods, but you may also set
   it directly on the action when it makes sense.
-- `endpoint`: Set this to the `id` of a service endpoint when you want to
+- `endpointId`: Set this to the `id` of a service endpoint when you want to
   override the endpoint match rules of Integreat. This should only be used when
   it is really necessary. Normally, you should instead design the match
   properties to match the correct actions.
+- `endpoint`: An alias of `endpointId`. It is renamed to `endpointId` when the
+  action is dispatched.
 
 For services that support pagination, i.e. fetching data in several rounds, one
 page at a time, the following properties may be supported:
@@ -1873,7 +1875,7 @@ Here's an example of an `EXPIRE` action that will dispatch a `GET` and a
   payload: {
     service: 'store',
     type: 'entry',
-    endpoint: 'getExpired',
+    endpointId: 'getExpired',
     msFromNow: -24 * 60 * 60 * 1000 // Delete entries older than 24 hours
   }
 }

@@ -314,7 +314,7 @@ test('should match with endpoint id', async () => {
   const endpoint = endpointWithId
   const action = {
     type: 'GET',
-    payload: { id: 'ent1', type: 'entry', endpoint: 'endpoint1' },
+    payload: { id: 'ent1', type: 'entry', endpointId: 'endpoint1' },
   }
 
   assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), true)
@@ -324,7 +324,7 @@ test('should mismatch with endpoint id', async () => {
   const endpoint = endpointEntry
   const action = {
     type: 'GET',
-    payload: { id: 'ent1', type: 'entry', endpoint: 'endpoint1' },
+    payload: { id: 'ent1', type: 'entry', endpointId: 'endpoint1' },
   }
 
   assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), false)

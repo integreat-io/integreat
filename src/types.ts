@@ -105,7 +105,8 @@ export interface Payload<T = unknown> extends Record<string, unknown> {
   sourceService?: string
   targetService?: string
   service?: string // For backward compability, may be removed
-  endpoint?: string
+  endpointId?: string
+  endpoint?: string // For backward compability, may be removed
   uri?: string
   method?: string
   headers?: Headers

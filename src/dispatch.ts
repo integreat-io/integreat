@@ -18,6 +18,7 @@ import type {
   HandlerDispatch,
   Middleware,
   Action,
+  Payload,
   Response,
   Ident,
   ActionHandler,
@@ -60,21 +61,31 @@ function getActionHandlerFromType(
 }
 
 /**
- * Rename `service` to `targetService` and set id and cid if not already set.
- * We're also removing `meta.auth`
+ * Rename the aliases `service` to `targetService` and `endpoint` to
+ * `endpointId`. The full names win when both are set.
+ */
+const renamePayloadAliases = ({
+  service,
+  endpoint,
+  ...payload
+}: Payload): Payload => ({
+  ...(service && { targetService: service }),
+  ...(endpoint && { endpointId: endpoint }),
+  ...payload,
+})
+
+/**
+ * Rename payload aliases and set id and cid if not already set. We're also
+ * removing `meta.auth`
  */
 function cleanUpActionAndSetIds(
-  {
-    payload: { service, ...payload },
-    meta: { auth, ...meta } = {},
-    ...action
-  }: Action,
+  { payload, meta: { auth, ...meta } = {}, ...action }: Action,
   generateUnique: GenerateUnique,
 ): Action {
   return setActionIds(
     {
       ...action,
-      payload: { ...(service && { targetService: service }), ...payload },
+      payload: renamePayloadAliases(payload),
       meta: { ...meta, dispatchedAt: Date.now() },
     },
     generateUnique,
@@ -97,7 +108,7 @@ const adjustActionAfterIncomingMutation = (
   originalAction: Action,
 ) => ({
   ...action,
-  payload,
+  payload: renamePayloadAliases(payload),
   meta: {
     ...action.meta,
     queue: action.meta?.queue ?? originalAction.meta?.queue,
@@ -107,7 +118,7 @@ const adjustActionAfterIncomingMutation = (
 // The endpoint id is used to match the incoming endpoint, and should not be
 // matched against the endpoints of the target service.
 const removeEndpointId = ({
-  payload: { endpoint, ...payload },
+  payload: { endpointId, ...payload },
   ...action
 }: Action): Action => ({ ...action, payload })
 

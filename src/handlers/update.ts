@@ -107,11 +107,7 @@ export default async function update(
   action: Action,
   { getService, dispatch }: ActionHandlerResources,
 ): Promise<Response> {
-  const {
-    data,
-    targetService: serviceId,
-    endpoint: endpointId,
-  } = action.payload
+  const { data, targetService: serviceId, endpointId } = action.payload
 
   const { type, id } = getTypeAndId(action, data)
 

@@ -77,7 +77,7 @@ test('expire handler', async (t) => {
       payload: {
         type: 'entry',
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
       },
       meta: { ident, id: '11004', cid: '11005' },
     }
@@ -88,7 +88,7 @@ test('expire handler', async (t) => {
         timestamp: theTime,
         isodate: new Date(theTime).toISOString(),
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
       },
       meta: { ident, cid: '11005' },
     }
@@ -132,7 +132,7 @@ test('expire handler', async (t) => {
         type: 'entry',
         msFromNow: 3600000,
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
       },
       meta: { ident, id: '11004', cid: '11005' },
     }
@@ -143,7 +143,7 @@ test('expire handler', async (t) => {
         timestamp: theTime + 3600000,
         isodate: new Date(theTime + 3600000).toISOString(),
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
       },
       meta: { ident, cid: '11005' },
     }
@@ -168,7 +168,7 @@ test('expire handler', async (t) => {
       payload: {
         type: 'entry',
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
         projectId: 'proj1',
       },
       meta: { ident, id: '11004', cid: '11005' },
@@ -210,7 +210,7 @@ test('expire handler', async (t) => {
       payload: {
         type: 'entry',
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
       },
       meta: { ident, id: '11004', cid: '11005' },
     }
@@ -241,7 +241,7 @@ test('expire handler', async (t) => {
       payload: {
         type: 'entry',
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
       },
     }
     const expected = {
@@ -266,7 +266,7 @@ test('expire handler', async (t) => {
       payload: {
         type: 'entry',
         targetService: 'store',
-        endpoint: 'getExpired',
+        endpointId: 'getExpired',
       },
     }
     const expected = {
@@ -333,7 +333,7 @@ test('expire handler', async (t) => {
           type: 'entry',
           targetService: 'store',
           deleteWithParams: true,
-          endpoint: 'deleteExpired',
+          endpointId: 'deleteExpired',
         },
         meta: { ident, id: '11004', cid: '11005' },
       }
@@ -344,7 +344,7 @@ test('expire handler', async (t) => {
           timestamp: theTime,
           isodate: new Date(theTime).toISOString(),
           targetService: 'store',
-          endpoint: 'deleteExpired',
+          endpointId: 'deleteExpired',
         },
         meta: { ident, cid: '11005', queue: true },
       }
@@ -362,7 +362,7 @@ test('expire handler', async (t) => {
     const dispatch = sinon.stub().resolves({ status: 'ok', data: [] })
     const action = {
       type: 'EXPIRE',
-      payload: { targetService: 'store', endpoint: 'getExpired' },
+      payload: { targetService: 'store', endpointId: 'getExpired' },
     }
     const expected = {
       status: 'badrequest',

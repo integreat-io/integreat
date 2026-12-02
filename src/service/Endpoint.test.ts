@@ -1868,7 +1868,7 @@ test('should match by id', async () => {
     payload: {
       type: 'entry',
       id: 'ent1',
-      endpoint: 'endpoint2',
+      endpointId: 'endpoint2',
     },
   }
 

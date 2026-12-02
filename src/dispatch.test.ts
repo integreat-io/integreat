@@ -93,6 +93,18 @@ const services = {
             },
           ],
         },
+        {
+          id: 'incomingSetEntry',
+          match: { type: 'entry', action: 'SET', incoming: true },
+          mutation: {
+            $direction: 'from',
+            payload: {
+              $modify: 'payload',
+              endpoint: { $value: 'setEntry' },
+              service: { $value: 'store' },
+            },
+          },
+        },
       ],
     },
     {
@@ -560,6 +572,59 @@ test('should map payload property service to targetService', async () => {
   assert.deepEqual(ret.data, [{ id: 'ent1', type: 'entry' }])
 })
 
+test('should map payload property endpoint to endpointId', async () => {
+  const getHandler = sinon.stub().resolves({ status: 'ok', data: [] })
+  const handlers = { GET: getHandler }
+  const action = {
+    type: 'GET',
+    payload: {
+      id: 'ent1',
+      type: 'entry',
+      targetService: 'entries',
+      endpoint: 'getEntry',
+    },
+  }
+  const expectedPayload = {
+    id: 'ent1',
+    type: 'entry',
+    targetService: 'entries',
+    endpointId: 'getEntry',
+  }
+
+  await dispatch({ ...resources, handlers })(action)
+
+  assert.equal(getHandler.callCount, 1)
+  const calledAction = getHandler.args[0][0] as Action
+  assert.deepEqual(calledAction.payload, expectedPayload)
+})
+
+test('should keep endpointId when both endpoint and endpointId are given', async () => {
+  const getHandler = sinon.stub().resolves({ status: 'ok', data: [] })
+  const handlers = { GET: getHandler }
+  const action = {
+    type: 'GET',
+    payload: {
+      id: 'ent1',
+      type: 'entry',
+      targetService: 'entries',
+      endpoint: 'getOtherEntry',
+      endpointId: 'getEntry',
+    },
+  }
+  const expectedPayload = {
+    id: 'ent1',
+    type: 'entry',
+    targetService: 'entries',
+    endpointId: 'getEntry',
+  }
+
+  await dispatch({ ...resources, handlers })(action)
+
+  assert.equal(getHandler.callCount, 1)
+  const calledAction = getHandler.args[0][0] as Action
+  assert.deepEqual(calledAction.payload, expectedPayload)
+})
+
 test('should set origin when handler return error response with no origin', async () => {
   const action = {
     type: 'GET',
@@ -902,7 +967,7 @@ test('should remove endpoint id from payload after matching incoming endpoint', 
     payload: {
       id: 'ent1',
       type: 'entry',
-      endpoint: 'incomingEntry',
+      endpointId: 'incomingEntry',
       sourceService: 'api',
       targetService: 'entries',
     },
@@ -923,6 +988,31 @@ test('should remove endpoint id from payload after matching incoming endpoint', 
   assert.equal(getHandler.callCount, 1)
   const calledAction = getHandler.args[0][0] as Action
   assert.deepEqual(calledAction.payload, expectedActionPayload)
+})
+
+test('should rename payload aliases set by incoming mutation', async () => {
+  const setHandler = sinon.stub().resolves({ status: 'ok', data: [] })
+  const handlers = { SET: setHandler }
+  const action = {
+    type: 'SET',
+    payload: {
+      type: 'entry',
+      data: { id: 'ent1', $type: 'entry' },
+      sourceService: 'api',
+    },
+    meta: { ident: { id: 'johnf' } },
+  }
+  const expectedTargetService = 'store'
+  const expectedEndpointId = 'setEntry'
+
+  await dispatch({ ...resources, handlers })(action)
+
+  assert.equal(setHandler.callCount, 1)
+  const calledAction = setHandler.args[0][0] as Action
+  assert.equal(calledAction.payload.targetService, expectedTargetService)
+  assert.equal(calledAction.payload.service, undefined)
+  assert.equal(calledAction.payload.endpointId, expectedEndpointId)
+  assert.equal(calledAction.payload.endpoint, undefined)
 })
 
 test('should use queue timestamp from mutate incoming action', async () => {

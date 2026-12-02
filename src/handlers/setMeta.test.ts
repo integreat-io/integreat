@@ -286,7 +286,7 @@ test('setMeta handler', async (t) => {
       payload: {
         meta: { lastSyncedAt },
         targetService: 'entries',
-        endpoint: 'setMeta',
+        endpointId: 'setMeta',
       },
       meta: { ident },
     }

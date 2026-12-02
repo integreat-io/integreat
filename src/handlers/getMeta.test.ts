@@ -129,7 +129,7 @@ test('getMeta handler', async (t) => {
       payload: {
         keys: ['lastSyncedAt', 'count'],
         targetService: 'store',
-        endpoint: 'getMeta',
+        endpointId: 'getMeta',
       },
       meta: { ident },
     }

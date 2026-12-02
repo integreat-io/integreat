@@ -39,7 +39,7 @@ const hasParam = (params: Params | undefined, key: string) =>
 
 const matchId = (
   endpoint: EndpointDef,
-  { payload: { endpoint: endpointId } = {} }: Action,
+  { payload: { endpointId } = {} }: Action,
 ) => !endpointId || endpoint.id === endpointId
 
 const matchType = ({ match = {} }: EndpointDef, { payload }: Action) =>
