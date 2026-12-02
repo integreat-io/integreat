@@ -320,6 +320,7 @@ test('delete handler', async (t) => {
       data: undefined,
       error: 'Could not find the url http://api5.test/database/bulk_delete',
       origin: 'service:entries',
+      headers: {},
     }
 
     const ret = await deleteFn(action, { ...handlerResources, getService })

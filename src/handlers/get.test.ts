@@ -494,6 +494,7 @@ test('get handler', async (t) => {
           'One or more of the requests for ids ent1,ent2 failed with the following error(s): Server returned 500 for http://api8.test/entries/ent2',
         data: undefined,
         origin: 'service:entries',
+        headers: {},
       }
 
       const ret = await get(action, { ...handlerResources, getService })
@@ -614,6 +615,7 @@ test('get handler', async (t) => {
       error: 'Could not find the url http://api3.test/unknown',
       origin: 'service:entries',
       data: undefined,
+      headers: {},
     }
 
     const ret = await get(action, { ...handlerResources, getService })

@@ -412,6 +412,7 @@ test('set handler', async (t) => {
       error: 'Could not find the url http://api7.test/database/_bulk_docs',
       origin: 'service:entries',
       data: undefined,
+      headers: {},
     }
 
     const ret = await set(action, { ...handlerResources, getService })

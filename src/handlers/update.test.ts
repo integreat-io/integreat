@@ -411,6 +411,7 @@ test('update handler', async (t) => {
       error: 'Could not find the url http://api6.test/database/update/ent1',
       origin: 'service:entries',
       data: undefined,
+      headers: {},
     }
 
     const ret = await update(action, { ...handlerResources, getService })

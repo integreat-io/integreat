@@ -324,6 +324,7 @@ test('getMeta handler', async (t) => {
       error: 'Could not find the url http://api5.test/database/meta:store',
       origin: 'service:store',
       data: undefined,
+      headers: {},
     }
 
     const ret = await getMeta(action, { ...handlerResources, getService })
