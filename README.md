@@ -3,7 +3,7 @@
 An integration layer written in TypeScript.
 
 [![npm Version](https://img.shields.io/npm/v/integreat.svg)](https://www.npmjs.com/package/integreat)
-[![Maintainability](https://api.codeclimate.com/v1/badges/a5bd9841a47ff9f74577/maintainability)](https://codeclimate.com/github/integreat-io/integreat/maintainability)
+[![Maintainability](https://qlty.sh/gh/integreat-io/projects/integreat/maintainability.svg)](https://qlty.sh/gh/integreat-io/projects/integreat)
 
 The basic idea of Integreat is to make it easy to define how to send data to and
 receive data from a set of [**services**](#services), and expose them through a
