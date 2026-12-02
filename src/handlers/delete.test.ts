@@ -558,4 +558,39 @@ test('delete handler', async (t) => {
       assert.deepEqual(ret, expected)
     },
   )
+
+  await t.test(
+    'should return badrequest with endpoint id when no endpoint matches',
+    async () => {
+      const src = setupService({
+        id: 'entries',
+        ...jsonServiceDef,
+        endpoints: [], // No endpoints, so none will match
+      })
+      const getService = (_type?: string | string[], service?: string) =>
+        service === 'entries' ? src : undefined
+      const action = {
+        type: 'DELETE',
+        payload: {
+          data: [
+            { id: 'ent1', $type: 'entry' },
+            { id: 'ent2', $type: 'entry' },
+          ],
+          targetService: 'entries',
+          endpointId: 'unknown',
+        },
+        meta: { ident: { id: 'johnf' } },
+      }
+      const expected = {
+        status: 'badrequest',
+        error:
+          "No endpoint with id 'unknown' matching DELETE request to service 'entries'.",
+        origin: 'handler:DELETE',
+      }
+
+      const ret = await deleteFn(action, { ...handlerResources, getService })
+
+      assert.deepEqual(ret, expected)
+    },
+  )
 })

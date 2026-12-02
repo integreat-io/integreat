@@ -884,7 +884,8 @@ test('get handler', async (t) => {
         service === 'entries' ? svc : undefined
       const expected = {
         status: 'badrequest',
-        error: "No endpoint matching GET request to service 'entries'.",
+        error:
+          "No endpoint with id 'unknown' matching GET request to service 'entries'.",
         origin: 'handler:GET',
       }
 

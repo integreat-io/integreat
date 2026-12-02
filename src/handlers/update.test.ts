@@ -471,6 +471,35 @@ test('update handler', async (t) => {
     },
   )
 
+  await t.test(
+    'should return badrequest with endpoint id when no endpoint matches',
+    async () => {
+      const action = {
+        type: 'UPDATE',
+        payload: {
+          type: 'entry',
+          data: { $type: 'entry', id: 'ent1', title: 'Entry 1' },
+          targetService: 'entries',
+          endpointId: 'unknown',
+        },
+        meta: { ident: { id: 'johnf' } },
+      }
+      const src = setupService('http://api99.test/database/update')
+      const getService = (_type?: string | string[], service?: string) =>
+        service === 'entries' ? src : undefined
+      const expected = {
+        status: 'badrequest',
+        error:
+          "No endpoint with id 'unknown' matching UPDATE request to service 'entries'.",
+        origin: 'handler:UPDATE',
+      }
+
+      const ret = await update(action, { ...handlerResources, getService })
+
+      assert.deepEqual(ret, expected)
+    },
+  )
+
   // Tests -- with GET and SET endpoints
 
   await t.test(

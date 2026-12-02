@@ -48,6 +48,20 @@ export function createUnknownServiceError(
   return createErrorResponse(error, `handler:${actionType}`)
 }
 
+export function createNoEndpointError(
+  actionType: string,
+  endpointId: string | undefined,
+  serviceId: string | undefined,
+  origin: string,
+): Response {
+  const endpoint = endpointId ? `endpoint with id '${endpointId}'` : 'endpoint'
+  return createErrorResponse(
+    `No ${endpoint} matching ${actionType} request to service '${serviceId}'.`,
+    origin,
+    'badrequest',
+  )
+}
+
 const getCombinedStatus = (responses: Response[]) =>
   responses
     .map((response) => response.status)

@@ -2,6 +2,7 @@ import debugLib from 'debug'
 import pLimit from 'p-limit'
 import {
   createErrorResponse,
+  createNoEndpointError,
   createUnknownServiceError,
   combineResponses,
   setOrigin,
@@ -65,13 +66,6 @@ const setIdOnActionPayload = (
   payload: { ...action.payload, id },
 })
 
-const createNoEndpointError = (action: Action, serviceId: string) =>
-  createErrorResponse(
-    `No endpoint matching ${action.type} request to service '${serviceId}'.`,
-    'handler:GET',
-    'badrequest',
-  )
-
 async function runAsIndividualActions(
   action: Action,
   service: Service,
@@ -94,7 +88,12 @@ async function runAsIndividualActions(
 
   const endpoint = await service.endpointFromAction(representativeAction)
   if (!endpoint) {
-    return createNoEndpointError(action, service.id)
+    return createNoEndpointError(
+      action.type,
+      action.payload.endpointId,
+      service.id,
+      'handler:GET',
+    )
   }
 
   const responses = await Promise.all(
@@ -124,7 +123,12 @@ async function runOneOrMany(
       // so instead we'll try and run the action for each id individually.
       return runAsIndividualActions(action, service, dispatch)
     } else {
-      return createNoEndpointError(action, service.id)
+      return createNoEndpointError(
+        action.type,
+        action.payload.endpointId,
+        service.id,
+        'handler:GET',
+      )
     }
   } else {
     // We've got an endpoint that match the action, so run it

@@ -2,6 +2,7 @@ import debugLib from 'debug'
 import mutateAndSend from '../utils/mutateAndSend.js'
 import {
   createErrorResponse,
+  createNoEndpointError,
   createUnknownServiceError,
 } from '../utils/response.js'
 import { getTypeAndId, setIdAndTypeOnAction } from './set.js'
@@ -40,12 +41,11 @@ async function dispatchAction(
 ) {
   const endpoint = await service.endpointFromAction(action)
   if (!endpoint) {
-    return createErrorResponse(
-      `No endpoint matching ${
-        action.type === 'GET' ? 'UPDATE' : 'SET'
-      } request to service '${service.id}'.`,
+    return createNoEndpointError(
+      action.type === 'GET' ? 'UPDATE' : 'SET',
+      action.payload.endpointId,
+      service.id,
       'handler:UPDATE',
-      'badrequest',
     )
   }
   const response = await mutateAndSend(service, endpoint, action, dispatch)

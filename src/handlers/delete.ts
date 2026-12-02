@@ -3,7 +3,7 @@ import mutateAndSend from '../utils/mutateAndSend.js'
 import { isTypedData } from '../utils/is.js'
 import { setDataOnActionPayload } from '../utils/action.js'
 import {
-  createErrorResponse,
+  createNoEndpointError,
   createUnknownServiceError,
 } from '../utils/response.js'
 import type {
@@ -47,10 +47,11 @@ export default async function deleteFn(
   const nextAction = setDataOnActionPayload(action, data)
   const endpoint = await service.endpointFromAction(nextAction)
   if (!endpoint) {
-    return createErrorResponse(
-      `No endpoint matching ${nextAction.type} request to service '${serviceId}'.`,
+    return createNoEndpointError(
+      nextAction.type,
+      endpointId,
+      serviceId,
       'handler:DELETE',
-      'badrequest',
     )
   }
 

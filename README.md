@@ -462,8 +462,10 @@ When no match properties are set, the endpoint will match any actions, as long
 as no other endpoints match.
 
 Finally, if an action specifies the endpoint id with the `endpointId`
-[payload property](#payload-properties), this overrides all else, and the
-endpoint with the id is used regardless of how the match object would apply.
+[payload property](#payload-properties), the endpoint with that id is used
+regardless of its `conditions` and of other endpoints being more specific. The
+endpoint must still match the action's `type`, `scope`, `action`, required
+`params`, and `incoming`, as these tell what the endpoint is able to handle.
 
 Example service definition with endpoint match object:
 

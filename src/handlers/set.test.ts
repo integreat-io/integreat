@@ -647,7 +647,8 @@ test('set handler', async (t) => {
         service === 'entries' ? src : undefined
       const expected = {
         status: 'badrequest',
-        error: "No endpoint matching SET request to service 'entries'.",
+        error:
+          "No endpoint with id 'unknown' matching SET request to service 'entries'.",
         origin: 'handler:SET',
       }
 

@@ -37,11 +37,6 @@ const matchValue = (match?: string | string[], value?: string | string[]) =>
 const hasParam = (params: Params | undefined, key: string) =>
   params && params[key] !== undefined // eslint-disable-line security/detect-object-injection
 
-const matchId = (
-  endpoint: EndpointDef,
-  { payload: { endpointId } = {} }: Action,
-) => !endpointId || endpoint.id === endpointId
-
 const matchType = ({ match = {} }: EndpointDef, { payload }: Action) =>
   !match.type || matchValue(match.type, payload.type)
 
@@ -74,32 +69,52 @@ const matchIncoming = (
   isIncoming: boolean,
 ) => incomingEndpoint === undefined || incomingEndpoint === isIncoming
 
-/**
- * Return the first matching endpoint from an array of endpoints that has
- * already been sortert with higher specificity first. Type should match before
- * scope, which should match before action, but the order here is taken care of
- * by the required sorting.
- */
-export default function isEndpointMatch(
+// Whether the endpoint is able to handle the action. This applies also when the
+// endpoint is picked by id.
+const canHandle = (
   endpoint: EndpointDef,
+  action: Action,
+  isIncoming: boolean,
+) =>
+  matchType(endpoint, action) &&
+  matchScope(endpoint, action) &&
+  matchAction(endpoint, action) &&
+  matchParams(endpoint, action) &&
+  matchIncoming(endpoint, isIncoming)
+
+const createRoutingMatcher = (
+  { match = {} }: EndpointDef,
   mapTransform: MapTransform,
   mapOptions: MapOptions,
-): (action: Action, isIncoming?: boolean) => Promise<boolean> {
-  const match = endpoint.match || {}
+) => {
   const matchFilters = match.filters ? validateFilters(match.filters) : () => []
   const matchConditions = createConditionsValidator(
     match.conditions,
     mapOptions,
     mapTransform,
   )
+  return async (action: Action) =>
+    (await matchConditions(action)) && matchFilters(action).length === 0
+}
+
+/**
+ * Return a function that tells whether the endpoint matches an action. When the
+ * action has an `endpointId`, the endpoint with that id matches regardless of
+ * conditions and filters, as long as it is able to handle the action.
+ *
+ * Endpoints are expected to be sorted with higher specificity first, so that
+ * the first match is the best one.
+ */
+export default function isEndpointMatch(
+  endpoint: EndpointDef,
+  mapTransform: MapTransform,
+  mapOptions: MapOptions,
+): (action: Action, isIncoming?: boolean) => Promise<boolean> {
+  const matchRouting = createRoutingMatcher(endpoint, mapTransform, mapOptions)
 
   return async (action, isIncoming = false) =>
-    matchId(endpoint, action) &&
-    matchType(endpoint, action) &&
-    matchScope(endpoint, action) &&
-    matchAction(endpoint, action) &&
-    matchParams(endpoint, action) &&
-    matchIncoming(endpoint, isIncoming) &&
-    (await matchConditions(action)) &&
-    matchFilters(action).length === 0 // Not too pretty
+    action.payload.endpointId
+      ? endpoint.id === action.payload.endpointId &&
+        canHandle(endpoint, action, isIncoming)
+      : canHandle(endpoint, action, isIncoming) && (await matchRouting(action))
 }

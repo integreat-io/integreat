@@ -1880,6 +1880,36 @@ test('should match by id', async () => {
   assert.equal((mapping as Endpoint).id, 'endpoint2')
 })
 
+test('should match by id over a more specific endpoint', async () => {
+  const endpointDefs = [
+    {
+      id: 'endpoint1',
+      match: { type: 'entry', scope: 'member', action: 'GET' },
+      options: { uri: 'http://test.api/1' },
+    },
+    {
+      id: 'endpoint2',
+      match: { type: 'entry' },
+      options: { uri: 'http://test.api/2' },
+    },
+  ]
+  const action = {
+    type: 'GET',
+    payload: {
+      type: 'entry',
+      id: 'ent1',
+      endpointId: 'endpoint2',
+    },
+  }
+
+  const endpoints = Endpoint.sortAndPrepare(endpointDefs).map(
+    (defs) => new Endpoint(defs, serviceId, options, mapTransform, mapOptions),
+  )
+  const mapping = await Endpoint.findMatchingEndpoint(endpoints, action)
+
+  assert.equal((mapping as Endpoint).id, 'endpoint2')
+})
+
 test('should match scope all', async () => {
   const endpointDefs = [
     {

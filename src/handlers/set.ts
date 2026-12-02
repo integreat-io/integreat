@@ -1,7 +1,7 @@
 import debugLib from 'debug'
 import mutateAndSend from '../utils/mutateAndSend.js'
 import {
-  createErrorResponse,
+  createNoEndpointError,
   createUnknownServiceError,
 } from '../utils/response.js'
 import { isTypedData } from '../utils/is.js'
@@ -51,10 +51,11 @@ export default async function set(
   const nextAction = setIdAndTypeOnAction(action, id, type)
   const endpoint = await service.endpointFromAction(nextAction)
   if (!endpoint) {
-    return createErrorResponse(
-      `No endpoint matching ${action.type} request to service '${serviceId}'.`,
+    return createNoEndpointError(
+      action.type,
+      endpointId,
+      serviceId,
       'handler:SET',
-      'badrequest',
     )
   }
 

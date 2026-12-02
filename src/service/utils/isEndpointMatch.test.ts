@@ -330,6 +330,85 @@ test('should mismatch with endpoint id', async () => {
   assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), false)
 })
 
+test('should match by id even when conditions fail', async () => {
+  const endpoint = { id: 'endpoint1', ...endpointSetWithCondition }
+  const action = {
+    type: 'SET',
+    payload: {
+      data: { $type: 'entry', title: 'Entry 1', draft: true },
+      endpointId: 'endpoint1',
+    },
+  }
+
+  assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), true)
+})
+
+test('should match by id even when filters fail', async () => {
+  const endpoint = { id: 'endpoint1', ...endpointSetWithFilter }
+  const action = {
+    type: 'SET',
+    payload: {
+      data: { $type: 'entry', title: 'Entry 1', draft: true },
+      endpointId: 'endpoint1',
+    },
+  }
+
+  assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), true)
+})
+
+test('should not match by id when type does not match', async () => {
+  const endpoint = { id: 'endpoint1', ...endpointEntry }
+  const action = {
+    type: 'GET',
+    payload: { type: 'user', endpointId: 'endpoint1' },
+  }
+
+  assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), false)
+})
+
+test('should not match by id when action does not match', async () => {
+  const endpoint = { id: 'endpoint1', ...endpointSetWithCondition }
+  const action = {
+    type: 'GET',
+    payload: { type: 'entry', endpointId: 'endpoint1' },
+  }
+
+  assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), false)
+})
+
+test('should not match by id when scope does not match', async () => {
+  const endpoint = { id: 'endpoint1', ...endpointMember }
+  const action = {
+    type: 'GET',
+    payload: { type: 'entry', id: ['ent1', 'ent2'], endpointId: 'endpoint1' },
+  }
+
+  assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), false)
+})
+
+test('should not match by id when a required param is missing', async () => {
+  const endpoint = { id: 'endpoint1', ...endpointGetWithAuthor }
+  const action = {
+    type: 'GET',
+    payload: { type: 'entry', endpointId: 'endpoint1' },
+  }
+
+  assert.equal(await isMatch(endpoint, mapTransform, mapOptions)(action), false)
+})
+
+test('should not match by id when incoming does not match', async () => {
+  const endpoint = { id: 'endpoint1', ...endpointSetWithIncoming }
+  const action = {
+    type: 'SET',
+    payload: { type: 'entry', endpointId: 'endpoint1' },
+  }
+
+  assert.equal(
+    await isMatch(endpoint, mapTransform, mapOptions)(action, false),
+    false,
+  )
+})
+
 test('should match with required param', async () => {
   const endpoint = endpointGetWithAuthor
   const action = {
