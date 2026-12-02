@@ -1251,6 +1251,18 @@ An action looks like this:
   some reserved [meta properties](#meta-properties), but you may add your own
   here too.
 
+You may write actions as plain objects, or create them with the `createAction()`
+function, which takes the `type`, `payload`, and `meta` as arguments. `payload`
+and `meta` are optional, and will be empty objects when they're left out.
+
+```javascript
+import { createAction } from 'integreat'
+
+const action = createAction('GET', { type: 'entry', id: 'ent1' })
+```
+
+`createAction()` returns `null` when no `type` is given.
+
 When an action is dispatched, it returns a [response object](#action-response)
 with status, data, error message, etc.
 
