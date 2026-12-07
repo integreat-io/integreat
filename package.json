@@ -63,7 +63,7 @@
     "integreat-adapter-uri": "^1.0.3",
     "integreat-transformers": "^1.10.3",
     "integreat-transporter-http": "^1.6.0",
-    "nock": "^14.0.17",
+    "nock": "^15.0.7",
     "sinon": "^22.1.0"
   }
 }
