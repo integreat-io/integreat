@@ -331,8 +331,9 @@ from first to last until one of them returns an ident or an error other than
 `noaccess`.
 
 > [!NOTE] When connecting to a service for listening, the `outgoing` auth is
-> used. `incoming` is only used for validating the actions being dispatched
-> "back" from the service.
+> used, unless the transporter declares that it doesn't need it for listening.
+> `incoming` is only used for validating the actions being dispatched "back"
+> from the service.
 
 In `options`, you may provide options for transporters and adapters. It is
 merged with the `options` object on the endpoint. See

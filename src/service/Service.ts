@@ -536,13 +536,14 @@ export default class Service {
       )
     }
 
-    if (
-      this.#outgoingAuth &&
-      !(await this.#outgoingAuth.authenticate(null, dispatch))
-    ) {
+    const listenAuth =
+      this.#transporter.authenticateBeforeListen === false
+        ? undefined
+        : this.#outgoingAuth
+    if (listenAuth && !(await listenAuth.authenticate(null, dispatch))) {
       debug('Could not authenticate')
       return setOrigin(
-        this.#outgoingAuth.getResponseFromAuth(),
+        listenAuth.getResponseFromAuth(),
         `service:${this.id}`,
         true,
       )
@@ -550,7 +551,7 @@ export default class Service {
 
     if (
       !(await this.#connection.connect(
-        this.#outgoingAuth?.getAuthObject(this.#transporter, null),
+        listenAuth?.getAuthObject(this.#transporter, null),
       ))
     ) {
       debug(`Could not listen to '${this.id}' service. Failed to connect`)

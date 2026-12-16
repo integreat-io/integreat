@@ -4142,6 +4142,78 @@ test('listen should return error when authentication fails', async () => {
   assert.equal(service.isListening, false)
 })
 
+test('listen should not authenticate when transporter has authenticateBeforeListen set to false', async () => {
+  const listenStub = sinon.stub().resolves({ status: 'ok' })
+  const resources = {
+    ...jsonResources,
+    transporters: {
+      ...jsonResources.transporters,
+      http: {
+        ...jsonResources.transporters?.http,
+        authenticateBeforeListen: false,
+        listen: listenStub,
+      } as Transporter,
+    },
+    mapTransform,
+    mapOptions,
+    schemas,
+    auths,
+  }
+  const service = new Service(
+    {
+      id: 'entries',
+      auth: { outgoing: 'refusing', incoming: 'validating' },
+      transporter: 'http',
+      options: { incoming: { port: 8080 } },
+      endpoints: [{ options: { uri: 'http://some.api/1.0' } }],
+    },
+    resources,
+  )
+  const expectedResponse = { status: 'ok' }
+
+  const ret = await service.listen(dispatch)
+
+  assert.deepEqual(ret, expectedResponse)
+  assert.equal(listenStub.callCount, 1)
+  assert.equal(service.isListening, true)
+})
+
+test('listen should not pass on credentials from an earlier authentication to connect when transporter has authenticateBeforeListen set to false', async () => {
+  await auths.granting.authenticate(null, dispatch)
+  const connectStub = sinon.stub().resolves({ status: 'ok' })
+  const resources = {
+    ...jsonResources,
+    transporters: {
+      ...jsonResources.transporters,
+      http: {
+        ...jsonResources.transporters?.http,
+        authenticateBeforeListen: false,
+        connect: connectStub,
+        listen: async () => ({ status: 'ok' }),
+      } as Transporter,
+    },
+    mapTransform,
+    mapOptions,
+    schemas,
+    auths,
+  }
+  const service = new Service(
+    {
+      id: 'entries',
+      auth: { outgoing: 'granting', incoming: 'validating' },
+      transporter: 'http',
+      options: { incoming: { port: 8080 } },
+      endpoints: [{ options: { uri: 'http://some.api/1.0' } }],
+    },
+    resources,
+  )
+
+  await service.listen(dispatch)
+
+  assert.equal(connectStub.callCount, 1)
+  assert.equal(connectStub.args[0][1], null)
+})
+
 test('listen should do nothing when transporter has no listen method', async () => {
   const resources = {
     ...jsonResources,
