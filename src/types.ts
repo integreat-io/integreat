@@ -213,7 +213,9 @@ export type AuthenticateExternal = (
 export interface Transporter {
   defaultAuthAsMethod?: string | null // Preferred alias of `authentication`
   authentication?: string | null // For backward compability, may be removed
-  authenticateBeforeListen?: boolean // Set to `false` when listening doesn't need outgoing auth
+  // Set to `false` only when listening doesn't use outgoing auth and
+  // `connect()` doesn't keep the auth in the connection
+  authenticateBeforeListen?: boolean
   prepareOptions: (
     options: TransporterOptions,
     serviceId: string,
