@@ -57,12 +57,12 @@
   "devDependencies": {
     "@integreat/ts-dev-setup": "^10.0.0",
     "@types/debug": "^4.1.13",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/sinon": "^22.0.2",
     "integreat-adapter-json": "^1.0.4",
     "integreat-adapter-uri": "^1.0.3",
     "integreat-transformers": "^1.10.3",
-    "integreat-transporter-http": "^1.6.0",
+    "integreat-transporter-http": "^1.7.0",
     "nock": "^14.0.17",
     "sinon": "^22.1.0"
   }
